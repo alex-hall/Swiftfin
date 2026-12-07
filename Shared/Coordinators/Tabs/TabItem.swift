@@ -121,7 +121,7 @@ extension TabItem {
             title: L10n.liveTV,
             systemImage: "play.tv"
         ) {
-            NavigationRoute.liveTV.destination
+            ContentGroupView(provider: LiveTVGroupProvider())
         }
     }
 

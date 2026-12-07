@@ -60,6 +60,21 @@ struct MainTabView: View {
         #endif
     }
 
+    #if os(tvOS)
+    /// Adds the Live TV tab if the user has access to a Live TV library.
+    private func addLiveTVTabIfAvailable() async {
+        guard let userSession = Container.shared.currentUserSession() else { return }
+
+        let parameters = Paths.GetUserViewsParameters(userID: userSession.user.id)
+
+        guard let userViews = try? await userSession.send(Paths.getUserViews(parameters: parameters)),
+              (userViews.value.items ?? []).contains(where: { $0.collectionType == .livetv })
+        else { return }
+
+        tabCoordinator.insert(TabItem.liveTV, before: TabItem.search.id)
+    }
+    #endif
+
     private func routePendingDeepLink(_ deepLink: DeepLink?) {
         guard let deepLink else { return }
 
@@ -141,6 +156,9 @@ struct MainTabView: View {
                 }
             }
             #if os(tvOS)
+            .task {
+                await addLiveTVTabIfAvailable()
+            }
             .background(alignment: .top) {
                 FocusedPosterCinematicBackgroundView()
             }

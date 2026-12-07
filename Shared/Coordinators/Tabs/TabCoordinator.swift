@@ -37,7 +37,8 @@ final class TabCoordinator: ObservableObject {
         }
     }
 
-    let tabs: [TabData]
+    @Published
+    private(set) var tabs: [TabData]
 
     init(@ArrayBuilder<TabItem> tabs: () -> [TabItem]) {
         let tabs = tabs()
@@ -45,6 +46,16 @@ final class TabCoordinator: ObservableObject {
             (tab, NavigationCoordinator(), TabItemSelectedPublisher())
         }
         self.selectedTabID = tabs.first?.id
+    }
+
+    /// Inserts a tab before the tab with `beforeID`, or at the end if that tab isn't present.
+    /// Does nothing if a tab with the same id already exists.
+    func insert(_ item: TabItem, before beforeID: String?) {
+        guard !tabs.contains(where: { $0.item.id == item.id }) else { return }
+
+        let newTab: TabData = (item, NavigationCoordinator(), TabItemSelectedPublisher())
+        let index = tabs.firstIndex(where: { $0.item.id == beforeID }) ?? tabs.endIndex
+        tabs.insert(newTab, at: index)
     }
 
     func route(to route: NavigationRoute) async {
