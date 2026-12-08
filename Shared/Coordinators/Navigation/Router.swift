@@ -26,6 +26,10 @@ extension NavigationCoordinator {
             route.transitionType = transition ?? route.transitionType
             navigationCoordinator?.push(route)
         }
+
+        func followPlayback(of session: MediaSession) {
+            navigationCoordinator?.followPlayback(of: session)
+        }
     }
 }
 
@@ -40,6 +44,10 @@ struct Router: DynamicProperty {
 
         var isRootOfPath: Bool {
             router.isRootOfPath
+        }
+
+        func followPlayback(of session: MediaSession) {
+            router.followPlayback(of: session)
         }
 
         func route(

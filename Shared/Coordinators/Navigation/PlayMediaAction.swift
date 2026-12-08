@@ -17,6 +17,7 @@ import SwiftUI
 struct PlayMediaAction {
 
     let present: @MainActor (NavigationRoute) -> Void
+    var didStart: (@MainActor (MediaSession) -> Void)?
 
     func callAsFunction(intent: PlaybackIntent) {
         guard let userSession = Container.shared.currentUserSession() else { return }
@@ -27,6 +28,7 @@ struct PlayMediaAction {
         )
 
         present(.videoPlayer(session: session))
+        didStart?(session)
     }
 }
 
@@ -38,6 +40,9 @@ struct PlayMedia: DynamicProperty {
     private var router
 
     var wrappedValue: PlayMediaAction {
-        PlayMediaAction { router.route(to: $0) }
+        PlayMediaAction(
+            present: { router.route(to: $0) },
+            didStart: { router.followPlayback(of: $0) }
+        )
     }
 }
